@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GateNotify</title>
+
+    <style>
+      :root {
+        --bg: #f4f8f5;
+        --surface: #ffffff;
+        --tile: #f1f7f2;
+        --ink: #173126;
+        --ink-soft: #395047;
+        --muted: #65776f;
+        --blue: #0875a8;
+        --blue-ring: #0875a8;
+        --green: #73b92b;
+        --green-deep: #4f8f19;
+        --green-action: #4f9f24;
+        --red: #ff3b3b;
+        --red-deep: #c42222;
+        --brand-ink: #173d2b;
+        --radius-card: 32px;
+        --radius-input: 12px;
+        --shadow-card:
+          0 16px 36px rgba(24, 76, 49, 0.12), 0 2px 8px rgba(24, 76, 49, 0.06);
+        --shadow-pill: 0 3px 6px rgba(0, 0, 0, 0.22);
+        --shadow-pill-hover: 0 6px 10px rgba(0, 0, 0, 0.26);
+        --font-body:
+          "Open Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial,
+          sans-serif;
+        --font-title:
+          "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+          Georgia, serif;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            circle at 12% 8%,
+            rgba(115, 185, 43, 0.13),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 88% 22%,
+            rgba(8, 117, 168, 0.12),
+            transparent 24%
+          ),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.45;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.94);
+        border-bottom: 1px solid rgba(23, 61, 43, 0.08);
+        box-shadow: 0 4px 18px rgba(24, 76, 49, 0.06);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        flex: none;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 4px rgba(23, 61, 43, 0.14));
+      }
+
+      .brand-copy {
+        text-align: left;
+      }
+
+      .brand-copy h1 {
+        margin: 0;
+        color: var(--brand-ink);
+        font-family: var(--font-title);
+        font-size: clamp(1.02rem, 5.2vw, 1.7rem);
+        line-height: 1.15;
+        letter-spacing: 0.005em;
+      }
+
+      .brand-copy p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .app-main {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 28px 16px 80px;
+      }
+
+      .card {
+        margin-bottom: 28px;
+        padding: 24px 22px;
+        background: var(--surface);
+        border: 1px solid rgba(23, 61, 43, 0.07);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+
+      .card h2 {
+        margin: 0 0 15px;
+        font-size: 1.2rem;
+        font-weight: 400;
+        line-height: 1.3;
+        text-align: center;
+      }
+
+      .status {
+        width: fit-content;
+        margin: 0 auto;
+        padding: 7px 26px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        box-shadow: var(--shadow-pill);
+        transition: background-color 0.3s var(--ease);
+      }
+
+      .status.buka {
+        background: var(--green);
+      }
+
+      .info {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        text-align: center;
+      }
+
+      .catatan {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+        padding: 14px 16px;
+        background: var(--tile);
+        border-radius: 12px;
+        color: var(--ink-soft);
+        font-size: 1.05rem;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      label {
+        display: block;
+        margin: 14px 0 4px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 0 14px;
+        background: #f7faf8;
+        border: 2px solid rgba(23, 61, 43, 0.28);
+        border-radius: var(--radius-input);
+        font-size: 0.9rem;
+        transition:
+          border-color 0.2s var(--ease),
+          box-shadow 0.2s var(--ease),
+          background-color 0.2s var(--ease);
+      }
+
+      input {
+        height: 46px;
+      }
+
+      textarea {
+        min-height: 86px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        resize: vertical;
+        line-height: 1.4;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #707070;
+        font-size: 0.82rem;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        background: #fff;
+        border-color: var(--blue-ring);
+        box-shadow: 0 0 0 4px rgba(14, 132, 198, 0.22);
+      }
+
+      button {
+        border: 0;
+        font-weight: 700;
+        transition:
+          transform 0.18s var(--ease),
+          box-shadow 0.18s var(--ease),
+          background-color 0.2s var(--ease);
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-pill-hover);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.96);
+        box-shadow: var(--shadow-pill);
+      }
+
+      .login-btn,
+      .simpan-btn {
+        width: 100%;
+        margin-top: 14px;
+        padding: 9px 26px;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 1.05rem;
+        box-shadow: var(--shadow-pill);
+      }
+
+      .login-btn:hover,
+      .simpan-btn:hover {
+        background: #0b73ac;
+      }
+
+      .tombol {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 15px;
+      }
+
+      .buka-btn,
+      .tutup-btn {
+        min-width: 78px;
+        flex: 1;
+        padding: 9px 22px;
+        border-radius: 999px;
+        color: #fff;
+        box-shadow: var(--shadow-pill);
+      }
+
+      .buka-btn {
+        background: var(--green);
+      }
+
+      .tutup-btn {
+        background: var(--red);
+      }
+
+      .buka-btn:hover {
+        background: var(--green-deep);
+      }
+
+      .tutup-btn:hover {
+        background: var(--red-deep);
+      }
+
+      .logout-btn {
+        width: 100%;
+        margin-top: 15px;
+        padding: 9px 20px;
+        border-radius: 999px;
+        background: #e9eeea;
+        color: var(--ink);
+        box-shadow: var(--shadow-pill);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      footer {
+        padding: 20px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        text-align: center;
+      }
+
+      details summary {
+        cursor: pointer;
+        color: var(--blue);
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-align: right;
+        list-style: none;
+      }
+
+      details summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .login-panel:not([open]) {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .login-panel summary {
+        position: fixed;
+        right: max(18px, env(safe-area-inset-right));
+        bottom: max(22px, env(safe-area-inset-bottom));
+        z-index: 30;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--blue), #075e89);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(24, 76, 49, 0.24);
+        text-align: center;
+        transition:
+          transform 0.18s var(--ease),
+          box-shadow 0.18s var(--ease);
+      }
+
+      .login-panel summary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 11px 22px rgba(24, 76, 49, 0.28);
+      }
+
+      .login-panel[open] summary {
+        position: fixed;
+        margin: 0;
+        text-align: center;
+      }
+
+      details[open] summary {
+        margin-bottom: 18px;
+        text-align: left;
+      }
+
+      details[open] .login-btn {
+        margin-top: 18px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+
+      @media (max-width: 359px) {
+        .card {
+          padding: 20px 16px;
+          border-radius: 26px;
+        }
+
+        .brand-logo {
+          width: 38px;
+          height: 38px;
+        }
+      }
+
+      @media (min-width: 600px) {
+        .app-header {
+          padding: 10px 28px;
+        }
+
+        .brand-logo {
+          width: 52px;
+          height: 52px;
+        }
+
+        .app-main {
+          max-width: 560px;
+          padding-top: 40px;
+        }
+
+        .card {
+          padding: 28px 30px;
+        }
+      }
+
+      @media (min-width: 960px) {
+        .app-header {
+          padding-inline: 48px;
+        }
+
+        .app-main {
+          max-width: 720px;
+          padding-top: 48px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <img
+        class="brand-logo"
+        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR84rESdFVvMmAwtRBA_a6wxTXBaebZm1c3YLl8dgMbfA&s"
+        alt="Logo UIN"
+      />
+      <div class="brand-copy">
+        <h1>GateNotify</h1>
+        <p>Informasi Status Pintu Samping</p>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- HALAMAN MAHASISWA -->
+      <section class="card">
+        <h2>Status Pintu Saat Ini</h2>
+
+        <div id="status" class="status">PINTU TERTUTUP</div>
+
+        <p class="info" id="waktu">Belum diperbarui</p>
+
+        <h2 style="margin-top: 20px">Catatan Petugas</h2>
+
+        <div class="catatan" id="catatanPublik">Belum ada catatan.</div>
+      </section>
+
+      <!-- LOGIN PETUGAS -->
+      <details class="card login-panel" id="login">
+        <summary>🔒 Login Petugas</summary>
+
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Masukkan username" />
+
+        <label>PIN</label>
+        <input type="password" id="pin" placeholder="Masukkan PIN" />
+
+        <button class="login-btn" onclick="loginPetugas()">Masuk</button>
+
+        <p id="pesanLogin" class="info"></p>
+      </details>
+
+      <!-- DASHBOARD PETUGAS -->
+      <section class="card hidden" id="dashboard">
+        <h2>Dashboard Petugas</h2>
+
+        <p class="info">Silakan pilih status pintu.</p>
+
+        <div class="tombol">
+          <button class="buka-btn" onclick="ubahStatus('BUKA')">BUKA</button>
+
+          <button class="tutup-btn" onclick="ubahStatus('TUTUP')">TUTUP</button>
+        </div>
+
+        <label>Catatan untuk Mahasiswa</label>
+
+        <textarea
+          id="catatanPetugas"
+          placeholder="Masukkan catatan petugas..."
+        ></textarea>
+
+        <button class="simpan-btn" onclick="simpanCatatan()">
+          Simpan Catatan
+        </button>
+
+        <p id="pesanDashboard" class="info"></p>
+
+        <button
+          class="logout-btn"
+          style="margin-top: 15px"
+          onclick="logoutPetugas()"
+        >
+          Keluar
+        </button>
+      </section>
+    </main>
+
+    <footer>GateNotify © 2026</footer>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+      import {
+        getFirestore,
+        doc,
+        onSnapshot,
+        setDoc,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+      // MASUKKAN KONFIGURASI FIREBASE KAMU DI SINI
+      const firebaseConfig = {
+        apiKey: "AIzaSyDF7_x49sTy_Kbs0dvhtIWuv4K5P2fAGck",
+        authDomain: "gatenotify-2eefb.firebaseapp.com",
+        projectId: "gatenotify-2eefb",
+        storageBucket: "gatenotify-2eefb.firebasestorage.app",
+        messagingSenderId: "974079885156",
+        appId: "1:974079885156:web:f49d65c00a4d877fb00471",
+        measurementId: "G-S5GMG44WRY",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const auth = getAuth(app);
+
+      const gateRef = doc(db, "gate", "status");
+
+      let statusPintu = "TUTUP";
+      let catatan = "";
+
+      // MENAMPILKAN DATA KE MAHASISWA
+      onSnapshot(gateRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+
+          statusPintu = data.status || "TUTUP";
+          catatan = data.catatan || "";
+
+          document.getElementById("status").innerText =
+            statusPintu === "BUKA" ? "PINTU TERBUKA" : "PINTU TERTUTUP";
+
+          document.getElementById("status").className =
+            statusPintu === "BUKA" ? "status buka" : "status";
+
+          document.getElementById("catatanPublik").innerText =
+            catatan || "Belum ada catatan.";
+
+          if (data.updatedAt) {
+            document.getElementById("waktu").innerText =
+              "Terakhir diperbarui: " +
+              data.updatedAt.toDate().toLocaleString("id-ID");
+          }
+        }
+      });
+
+      // LOGIN PETUGAS
+      window.loginPetugas = async function () {
+        const username = document.getElementById("username").value.trim();
+
+        const pin = document.getElementById("pin").value;
+
+        const email = username + "@gatenotify.app";
+
+        try {
+          await signInWithEmailAndPassword(auth, email, pin);
+
+          document.getElementById("pesanLogin").innerText = "";
+          document.getElementById("pin").value = "";
+        } catch (error) {
+          document.getElementById("pesanLogin").innerText =
+            "Username atau password salah!";
+          console.error(error);
+        }
+      };
+
+      // MENGATUR TAMPILAN LOGIN
+      onAuthStateChanged(auth, (user) => {
+        document.getElementById("login").classList.toggle("hidden", !!user);
+
+        document.getElementById("dashboard").classList.toggle("hidden", !user);
+
+        if (user) {
+          document.getElementById("catatanPetugas").value = catatan;
+        }
+      });
+
+      // MENGUBAH STATUS PINTU
+      window.ubahStatus = async function (status) {
+        try {
+          await setDoc(
+            gateRef,
+            {
+              status: status,
+              catatan: catatan,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+
+          document.getElementById("pesanDashboard").innerText =
+            "Status berhasil diperbarui!";
+        } catch (error) {
+          document.getElementById("pesanDashboard").innerText =
+            "Gagal memperbarui status.";
+          console.error(error);
+        }
+      };
+
+      // MENYIMPAN CATATAN
+      window.simpanCatatan = async function () {
+        catatan = document.getElementById("catatanPetugas").value;
+
+        try {
+          await setDoc(
+            gateRef,
+            {
+              status: statusPintu,
+              catatan: catatan,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+
+          document.getElementById("pesanDashboard").innerText =
+            "Catatan berhasil disimpan!";
+        } catch (error) {
+          document.getElementById("pesanDashboard").innerText =
+            "Gagal menyimpan catatan.";
+          console.error(error);
+        }
+      };
+
+      // LOGOUT
+      window.logoutPetugas = async function () {
+        await signOut(auth);
+      };
+    </script>
+  </body>
+</html>
