@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GateNotify</title>
+    <title>GateNotifyDPR</title>
+    <script async src="https://tally.so/widgets/embed.js"></script>
 
     <style>
       :root {
@@ -107,6 +108,7 @@
       }
 
       .brand-copy {
+        margin-left: 12px;
         text-align: left;
       }
 
@@ -399,6 +401,52 @@
         box-shadow: 0 8px 18px rgba(24, 76, 49, 0.2);
       }
 
+      .gatenotify-survey-wrapper {
+        width: 100%;
+        margin: 0 0 28px;
+      }
+
+      .gatenotify-survey-box {
+        padding: 18px 24px;
+        background: var(--surface);
+        border: 1px solid rgba(23, 61, 43, 0.07);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        text-align: center;
+      }
+
+      .gatenotify-survey-label {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .gatenotify-survey-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 320px;
+        padding: 11px 20px;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-align: center;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .gatenotify-survey-btn:hover {
+        transform: none;
+        background: #eef2f6;
+        border-color: #cbd5e1;
+        box-shadow: none;
+      }
+
       details[open] summary {
         margin-bottom: 18px;
         text-align: left;
@@ -440,6 +488,10 @@
           height: 52px;
         }
 
+        .brand-copy {
+          margin-left: 16px;
+        }
+
         .app-main {
           max-width: 560px;
           padding-top: 40px;
@@ -471,8 +523,8 @@
         alt="Logo UIN"
       />
       <div class="brand-copy">
-        <h1>GateNotify</h1>
-        <p>Informasi Status Pintu Samping</p>
+        <h1>GateNotify DPR</h1>
+        <p>Informasi Status Pintu Samping DPR</p>
       </div>
     </header>
 
@@ -481,7 +533,7 @@
       <section class="card">
         <h2>Status Pintu Saat Ini</h2>
 
-        <div id="status" class="status">PINTU TERTUTUP</div>
+        <div id="status" class="status">PINTU TUTUP</div>
 
         <p class="info" id="waktu">Belum diperbarui</p>
 
@@ -489,6 +541,21 @@
 
         <div class="catatan" id="catatanPublik">Belum ada catatan.</div>
       </section>
+
+      <div class="gatenotify-survey-wrapper">
+        <div class="gatenotify-survey-box">
+          <p class="gatenotify-survey-label">Bantu pengembangan layanan ini</p>
+          <button
+            type="button"
+            class="gatenotify-survey-btn"
+            data-tally-open="KpMJQK"
+            data-tally-emoji-text="👋"
+            data-tally-emoji-animation="wave"
+          >
+            Isi Kuesioner Evaluasi
+          </button>
+        </div>
+      </div>
 
       <!-- LOGIN PETUGAS -->
       <details class="card login-panel" id="login">
@@ -549,7 +616,7 @@
       🔔 Aktifkan Notifikasi
     </button>
 
-    <footer>GateNotify © 2026</footer>
+    <footer>GateNotify DPR by kelompok 3 2026</footer>
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -662,7 +729,7 @@
           }
 
           document.getElementById("status").innerText =
-            statusPintu === "BUKA" ? "PINTU TERBUKA" : "PINTU TERTUTUP";
+            statusPintu === "BUKA" ? "BUKA" : "TUTUP";
 
           document.getElementById("status").className =
             statusPintu === "BUKA" ? "status buka" : "status";
