@@ -625,6 +625,7 @@
         getFirestore,
         doc,
         onSnapshot,
+        getDocFromServer,
         setDoc,
         serverTimestamp,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -657,6 +658,7 @@
       let catatan = "";
       let statusAwalDimuat = false;
       let statusTerakhirDinotifikasi = null;
+      let sinkronisasiBerjalan = false;
 
       function perbaruiTombolNotifikasi() {
         const button = document.getElementById("notificationButton");
@@ -712,8 +714,7 @@
 
       perbaruiTombolNotifikasi();
 
-      // MENAMPILKAN DATA KE MAHASISWA
-      onSnapshot(gateRef, (snapshot) => {
+      function tampilkanStatus(snapshot) {
         if (snapshot.exists()) {
           const data = snapshot.data();
 
@@ -743,7 +744,37 @@
               data.updatedAt.toDate().toLocaleString("id-ID");
           }
         }
+      }
+
+      async function sinkronisasiStatusTerbaru() {
+        if (sinkronisasiBerjalan || document.visibilityState === "hidden") {
+          return;
+        }
+
+        sinkronisasiBerjalan = true;
+
+        try {
+          const snapshot = await getDocFromServer(gateRef);
+          tampilkanStatus(snapshot);
+        } catch (error) {
+          console.error("Gagal menyinkronkan status pintu:", error);
+        } finally {
+          sinkronisasiBerjalan = false;
+        }
+      }
+
+      // MENAMPILKAN DATA KE MAHASISWA
+      onSnapshot(gateRef, tampilkanStatus);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          sinkronisasiStatusTerbaru();
+        }
       });
+
+      window.addEventListener("pageshow", sinkronisasiStatusTerbaru);
+      window.addEventListener("focus", sinkronisasiStatusTerbaru);
+      window.addEventListener("online", sinkronisasiStatusTerbaru);
 
       // LOGIN PETUGAS
       window.loginPetugas = async function () {
