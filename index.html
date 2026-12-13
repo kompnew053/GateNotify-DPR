@@ -1395,6 +1395,8 @@
           tampilkanStatus(snapshot);
         } catch (error) {
           console.error("Gagal menyinkronkan status pintu:", error);
+          document.getElementById("waktu").textContent =
+            "Gagal menyinkronkan status. Periksa koneksi internet.";
         } finally {
           sinkronisasiBerjalan = false;
         }
@@ -1420,6 +1422,7 @@
       window.addEventListener("pageshow", sinkronisasiStatusTerbaru);
       window.addEventListener("focus", sinkronisasiStatusTerbaru);
       window.addEventListener("online", sinkronisasiStatusTerbaru);
+      window.setInterval(sinkronisasiStatusTerbaru, 15000);
 
       // PENGAJUAN JAM BUKA/TUTUP MAHASISWA
       function buatBadgeStatusRequest(statusReq) {
