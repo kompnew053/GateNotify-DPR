@@ -16,13 +16,15 @@
         --muted: #65776f;
         --blue: #0875a8;
         --blue-ring: #0875a8;
-        --green: #73b92b;
-        --green-deep: #4f8f19;
-        --green-action: #4f9f24;
+        --green: #22c55e;
+        --green-deep: #15803d;
+        --green-action: #16a34a;
         --red: #ff3b3b;
         --red-deep: #c42222;
+        --orange: #f97316;
+        --orange-soft: #fff7ed;
         --brand-ink: #173d2b;
-        --radius-card: 32px;
+        --radius-card: 15px;
         --radius-input: 12px;
         --shadow-card:
           0 16px 36px rgba(24, 76, 49, 0.12), 0 2px 8px rgba(24, 76, 49, 0.06);
@@ -53,7 +55,7 @@
         background:
           radial-gradient(
             circle at 12% 8%,
-            rgba(115, 185, 43, 0.13),
+            rgba(34, 197, 94, 0.12),
             transparent 28%
           ),
           radial-gradient(
@@ -128,14 +130,28 @@
       }
 
       .app-main {
+        display: flex;
+        flex-direction: column;
         width: 100%;
         max-width: 480px;
         margin: 0 auto;
-        padding: 28px 16px 80px;
+        padding: 28px 16px 40px;
+      }
+
+      body.is-petugas #dashboard {
+        order: 1;
+      }
+
+      body.is-petugas #riwayatCard {
+        order: 2;
+      }
+
+      body.is-petugas #logoutCard {
+        order: 3;
       }
 
       .card {
-        margin-bottom: 28px;
+        margin-bottom: 24px;
         padding: 24px 22px;
         background: var(--surface);
         border: 1px solid rgba(23, 61, 43, 0.07);
@@ -151,10 +167,67 @@
         text-align: center;
       }
 
+      .card h3 {
+        margin: 22px 0 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--brand-ink);
+      }
+
+      /* Gambar Pintu */
+      .door-illustration {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 4px auto 16px;
+      }
+
+      .door-svg {
+        width: 112px;
+        height: 128px;
+        overflow: visible;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12));
+        transition: filter 0.3s var(--ease);
+      }
+
+      .door-leaf {
+        fill: var(--red);
+        stroke: var(--red-deep);
+        stroke-width: 3.5;
+        transition:
+          fill 0.3s var(--ease),
+          stroke 0.3s var(--ease);
+      }
+
+      .door-base {
+        stroke: var(--red-deep);
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        transition: stroke 0.3s var(--ease);
+      }
+
+      .door-highlight {
+        fill: rgba(255, 255, 255, 0.16);
+        transition: opacity 0.3s var(--ease);
+      }
+
+      .door-knob {
+        fill: #ffffff;
+      }
+
+      .door-svg.buka .door-leaf {
+        fill: var(--green);
+        stroke: var(--green-deep);
+      }
+
+      .door-svg.buka .door-base {
+        stroke: var(--green-deep);
+      }
+
       .status {
         width: fit-content;
         margin: 0 auto;
-        padding: 7px 26px;
+        padding: 7px 28px;
         border-radius: 999px;
         background: var(--red);
         color: #fff;
@@ -186,6 +259,252 @@
         font-size: 1.05rem;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+      }
+
+      /* Riwayat 3 Pembaruan Terakhir */
+      .history-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--tile);
+        border-radius: 14px;
+      }
+
+      .history-dot {
+        width: 12px;
+        height: 12px;
+        margin-top: 5px;
+        flex: none;
+        border-radius: 50%;
+      }
+
+      .history-dot.buka {
+        background: var(--green);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+      }
+
+      .history-dot.tutup {
+        background: var(--red);
+        box-shadow: 0 0 0 3px rgba(255, 59, 59, 0.2);
+      }
+
+      .history-dot.catatan {
+        display: block;
+        width: 12px;
+        height: 12px;
+        min-height: 12px;
+        padding: 0;
+        background: var(--orange);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+      }
+
+      .history-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .history-text {
+        margin: 0;
+        color: var(--ink);
+        font-size: 0.92rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      .history-time {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 0.76rem;
+      }
+
+      .history-empty {
+        margin: 0;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--tile);
+        color: var(--muted);
+        font-size: 0.88rem;
+        text-align: center;
+      }
+
+      /* Request Mahasiswa */
+      .request-subtitle {
+        margin: -8px 0 14px;
+        color: var(--muted);
+        font-size: 0.82rem;
+        text-align: center;
+      }
+
+      .jenis-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .jenis-option {
+        flex: 1;
+      }
+
+      .jenis-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+      }
+
+      .jenis-pill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        margin: 0;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 2px solid rgba(23, 61, 43, 0.2);
+        background: #f7faf8;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          border-color 0.2s var(--ease),
+          background-color 0.2s var(--ease),
+          color 0.2s var(--ease);
+      }
+
+      .jenis-option input[type="radio"]:checked + .jenis-pill.buka {
+        background: rgba(34, 197, 94, 0.14);
+        border-color: var(--green-deep);
+        color: var(--green-deep);
+      }
+
+      .jenis-option input[type="radio"]:checked + .jenis-pill.tutup {
+        background: rgba(255, 59, 59, 0.12);
+        border-color: var(--red-deep);
+        color: var(--red-deep);
+      }
+
+      .jenis-option input[type="radio"]:focus-visible + .jenis-pill {
+        box-shadow: 0 0 0 4px rgba(14, 132, 198, 0.22);
+      }
+
+      .request-list {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .request-item {
+        padding: 12px 14px;
+        background: var(--tile);
+        border-radius: 14px;
+        border: 1px solid rgba(23, 61, 43, 0.06);
+      }
+
+      .request-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .request-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+
+      .request-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .request-badge.menunggu {
+        background: var(--orange-soft);
+        color: #c2410c;
+        border: 1px solid rgba(249, 115, 22, 0.35);
+      }
+
+      .request-badge.disetujui {
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--green-deep);
+      }
+
+      .request-badge.ditolak {
+        background: rgba(255, 59, 59, 0.14);
+        color: var(--red-deep);
+      }
+
+      .request-meta {
+        margin: 5px 0 0;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        overflow-wrap: anywhere;
+      }
+
+      .request-time {
+        margin: 4px 0 0;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .request-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .req-action-btn {
+        flex: 1;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        color: #fff;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+      }
+
+      .req-action-btn.approve {
+        background: var(--green-action);
+      }
+
+      .req-action-btn.approve:hover {
+        background: var(--green-deep);
+      }
+
+      .req-action-btn.reject {
+        background: var(--red);
+      }
+
+      .req-action-btn.reject:hover {
+        background: var(--red-deep);
+      }
+
+      .req-action-btn.delete {
+        flex: 0 0 auto;
+        padding: 7px 12px;
+        background: #e2e8f0;
+        color: #334155;
       }
 
       label {
@@ -258,11 +577,11 @@
       .simpan-btn {
         width: 100%;
         margin-top: 14px;
-        padding: 9px 26px;
+        padding: 10px 26px;
         border-radius: 999px;
         background: var(--blue);
         color: #fff;
-        font-size: 1.05rem;
+        font-size: 1rem;
         box-shadow: var(--shadow-pill);
       }
 
@@ -319,7 +638,7 @@
       }
 
       footer {
-        padding: 20px;
+        padding: 20px 20px 96px;
         color: var(--muted);
         font-size: 0.76rem;
         text-align: center;
@@ -354,9 +673,10 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 52px;
-        padding: 12px 20px;
-        border-radius: 999px;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        border-radius: 50%;
         background: linear-gradient(135deg, var(--blue), #075e89);
         color: #fff;
         box-shadow: 0 8px 18px rgba(24, 76, 49, 0.24);
@@ -377,14 +697,24 @@
         text-align: center;
       }
 
+      .floating-icon {
+        width: 24px;
+        height: 24px;
+        display: block;
+      }
+
       .notification-btn {
         position: fixed;
         left: max(18px, env(safe-area-inset-left));
         bottom: max(22px, env(safe-area-inset-bottom));
         z-index: 30;
-        min-height: 52px;
-        padding: 12px 20px;
-        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        border-radius: 50%;
         background: #ffffff;
         color: var(--ink);
         box-shadow: 0 8px 18px rgba(24, 76, 49, 0.2);
@@ -394,62 +724,48 @@
         background: #f7faf8;
       }
 
+      .notification-btn.is-active {
+        color: var(--green-deep);
+        background: #f0fdf4;
+      }
+
+      .notification-btn.is-blocked {
+        color: var(--red-deep);
+        background: #fef2f2;
+      }
+
       .notification-btn:disabled {
         cursor: default;
-        opacity: 0.82;
+        opacity: 0.85;
         transform: none;
         box-shadow: 0 8px 18px rgba(24, 76, 49, 0.2);
       }
 
-      .gatenotify-survey-wrapper {
-        width: 100%;
-        margin: 0 0 28px;
-      }
-
-      .gatenotify-survey-box {
-        padding: 18px 24px;
-        background: var(--surface);
-        border: 1px solid rgba(23, 61, 43, 0.07);
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-        text-align: center;
-      }
-
-      .gatenotify-survey-label {
-        margin: 0 0 10px;
-        color: var(--muted);
-        font-size: 0.82rem;
-      }
-
-      .gatenotify-survey-btn {
+      .floating-survey-btn {
+        position: fixed;
+        right: max(18px, env(safe-area-inset-right));
+        bottom: calc(max(22px, env(safe-area-inset-bottom)) + 64px);
+        z-index: 30;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        max-width: 320px;
-        padding: 11px 20px;
-        border: 1px solid #e2e8f0;
+        min-height: 44px;
+        padding: 18px 29px;
+        border: 1px solid rgba(23, 61, 43, 0.1);
         border-radius: 999px;
-        background: #f8fafc;
-        color: #1e293b;
-        font-size: 0.88rem;
-        font-weight: 600;
-        text-align: center;
-        transition:
-          background-color 0.2s ease,
-          border-color 0.2s ease;
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(24, 76, 49, 0.18);
       }
 
-      .gatenotify-survey-btn:hover {
-        transform: none;
-        background: #eef2f6;
-        border-color: #cbd5e1;
-        box-shadow: none;
+      .floating-survey-btn:hover {
+        background: #f7faf8;
       }
 
-      details[open] summary {
-        margin-bottom: 18px;
-        text-align: left;
+      body.is-petugas .floating-survey-btn {
+        bottom: max(22px, env(safe-area-inset-bottom));
       }
 
       details[open] .login-btn {
@@ -533,7 +849,28 @@
       <section class="card">
         <h2>Status Pintu Saat Ini</h2>
 
-        <div id="status" class="status">PINTU TUTUP</div>
+        <div class="door-illustration" aria-hidden="true">
+          <svg
+            id="doorSvg"
+            class="door-svg"
+            viewBox="0 0 120 138"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              class="door-leaf"
+              d="M27 12C27 7.58172 30.5817 4 35 4H85C89.4183 4 93 7.58172 93 12V124H27V12Z"
+            />
+            <path
+              class="door-highlight"
+              d="M34 14C34 11.7909 35.7909 10 38 10H82C84.2091 10 86 11.7909 86 14V22H34V14Z"
+            />
+            <circle class="door-knob" cx="43" cy="70" r="5" />
+            <line class="door-base" x1="16" y1="124" x2="104" y2="124" />
+          </svg>
+        </div>
+
+        <div id="status" class="status">TUTUP</div>
 
         <p class="info" id="waktu">Belum diperbarui</p>
 
@@ -542,32 +879,108 @@
         <div class="catatan" id="catatanPublik">Belum ada catatan.</div>
       </section>
 
-      <div class="gatenotify-survey-wrapper">
-        <div class="gatenotify-survey-box">
-          <p class="gatenotify-survey-label">Bantu pengembangan layanan ini</p>
-          <button
-            type="button"
-            class="gatenotify-survey-btn"
-            data-tally-open="KpMJQK"
-            data-tally-emoji-text="👋"
-            data-tally-emoji-animation="wave"
-          >
-            Isi Kuesioner Evaluasi
+      <!-- RIWAYAT 3 PEMBARUAN TERAKHIR -->
+      <section class="card" id="riwayatCard">
+        <h2>Riwayat Pembaruan</h2>
+        <ul class="history-list" id="riwayatList">
+          <li class="history-empty">Belum ada riwayat pembaruan.</li>
+        </ul>
+      </section>
+
+      <!-- PENGAJUAN MAHASISWA -->
+      <section class="card" id="requestCard">
+        <h2>Ajukan Jam Buka / Tutup</h2>
+        <p class="request-subtitle">
+          Ajukan permintaan jadwal buka atau tutup pintu ke satpam.
+        </p>
+
+        <form id="requestForm" onsubmit="kirimPengajuan(event)">
+          <label for="reqNama">Nama Mahasiswa</label>
+          <input
+            type="text"
+            id="reqNama"
+            placeholder="Masukkan nama Anda"
+            maxlength="60"
+            required
+          />
+
+          <label>Jenis Pengajuan</label>
+          <div class="jenis-group">
+            <div class="jenis-option">
+              <input
+                type="radio"
+                name="reqJenis"
+                id="reqJenisBuka"
+                value="BUKA"
+                checked
+              />
+              <label class="jenis-pill buka" for="reqJenisBuka">
+                Buka Pintu
+              </label>
+            </div>
+            <div class="jenis-option">
+              <input
+                type="radio"
+                name="reqJenis"
+                id="reqJenisTutup"
+                value="TUTUP"
+              />
+              <label class="jenis-pill tutup" for="reqJenisTutup">
+                Tutup Pintu
+              </label>
+            </div>
+          </div>
+
+          <label for="reqJam">Jam yang Diajukan</label>
+          <input type="time" id="reqJam" required />
+
+          <label for="reqAlasan">Alasan / Keterangan</label>
+          <textarea
+            id="reqAlasan"
+            placeholder="Contoh: Ada kegiatan himpunan hingga pukul 20.30"
+            maxlength="200"
+            required
+          ></textarea>
+
+          <button type="submit" class="simpan-btn" id="btnKirimRequest">
+            Kirim Pengajuan
           </button>
-        </div>
-      </div>
+        </form>
+
+        <p id="pesanRequest" class="info"></p>
+      </section>
 
       <!-- LOGIN PETUGAS -->
       <details class="card login-panel" id="login">
-        <summary>🔒 Login Petugas</summary>
+        <summary aria-label="Login Petugas" title="Login Petugas">
+          <svg
+            class="floating-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            <circle cx="12" cy="8" r="4.5" />
+          </svg>
+        </summary>
 
-        <label>Username</label>
-        <input type="text" id="username" placeholder="Masukkan username" />
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Masukkan username petugas"
+        />
 
-        <label>PIN</label>
+        <label for="pin">PIN</label>
         <input type="password" id="pin" placeholder="Masukkan PIN" />
 
-        <button class="login-btn" onclick="loginPetugas()">Masuk</button>
+        <button class="login-btn" type="button" onclick="loginPetugas()">
+          Masuk
+        </button>
 
         <p id="pesanLogin" class="info"></p>
       </details>
@@ -579,44 +992,76 @@
         <p class="info">Silakan pilih status pintu.</p>
 
         <div class="tombol">
-          <button class="buka-btn" onclick="ubahStatus('BUKA')">BUKA</button>
+          <button class="buka-btn" type="button" onclick="ubahStatus('BUKA')">
+            BUKA
+          </button>
 
-          <button class="tutup-btn" onclick="ubahStatus('TUTUP')">TUTUP</button>
+          <button class="tutup-btn" type="button" onclick="ubahStatus('TUTUP')">
+            TUTUP
+          </button>
         </div>
 
-        <label>Catatan untuk Mahasiswa</label>
+        <label for="catatanPetugas">Catatan untuk Mahasiswa</label>
 
         <textarea
           id="catatanPetugas"
           placeholder="Masukkan catatan petugas..."
         ></textarea>
 
-        <button class="simpan-btn" onclick="simpanCatatan()">
+        <button class="simpan-btn" type="button" onclick="simpanCatatan()">
           Simpan Catatan
         </button>
 
         <p id="pesanDashboard" class="info"></p>
 
-        <button
-          class="logout-btn"
-          style="margin-top: 15px"
-          onclick="logoutPetugas()"
-        >
+        <h3>Pengajuan Mahasiswa</h3>
+        <ul class="request-list" id="requestAdminList">
+          <li class="history-empty">Belum ada pengajuan mahasiswa.</li>
+        </ul>
+      </section>
+
+      <section class="card hidden" id="logoutCard">
+        <button class="logout-btn" type="button" onclick="logoutPetugas()">
           Keluar
         </button>
       </section>
     </main>
 
     <button
+      type="button"
+      class="floating-survey-btn"
+      id="surveyButton"
+      data-tally-open="KpMJQK"
+      data-tally-emoji-text="👋"
+      data-tally-emoji-animation="wave"
+    >
+      isi kuesioner
+    </button>
+
+    <button
       class="notification-btn"
       id="notificationButton"
       type="button"
+      aria-label="Aktifkan Notifikasi"
+      title="Aktifkan Notifikasi"
       onclick="aktifkanNotifikasi()"
     >
-      🔔 Aktifkan Notifikasi
+      <svg
+        class="floating-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
     </button>
 
-    <footer>GateNotify DPR by kelompok 3 2026</footer>
+    <footer>GateNotify DPR by kelompok 3B 2026</footer>
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -624,9 +1069,16 @@
       import {
         getFirestore,
         doc,
+        collection,
+        addDoc,
+        updateDoc,
+        deleteDoc,
         onSnapshot,
         getDocFromServer,
         setDoc,
+        query,
+        orderBy,
+        limit,
         serverTimestamp,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -637,15 +1089,13 @@
         signOut,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-      // MASUKKAN KONFIGURASI FIREBASE KAMU DI SINI
       const firebaseConfig = {
-        apiKey: "AIzaSyDF7_x49sTy_Kbs0dvhtIWuv4K5P2fAGck",
-        authDomain: "gatenotify-2eefb.firebaseapp.com",
-        projectId: "gatenotify-2eefb",
-        storageBucket: "gatenotify-2eefb.firebasestorage.app",
-        messagingSenderId: "974079885156",
-        appId: "1:974079885156:web:f49d65c00a4d877fb00471",
-        measurementId: "G-S5GMG44WRY",
+        apiKey: "AIzaSyDvREIA1wnlejrmo0WDvPGSDhk52RTzH7U",
+        authDomain: "gatenotify-dpr.firebaseapp.com",
+        projectId: "gatenotify-dpr",
+        storageBucket: "gatenotify-dpr.firebasestorage.app",
+        messagingSenderId: "635197798983",
+        appId: "1:635197798983:web:46a7c2bd50f1037ba0cf62",
       };
 
       const app = initializeApp(firebaseConfig);
@@ -653,30 +1103,70 @@
       const auth = getAuth(app);
 
       const gateRef = doc(db, "gate", "status");
+      const requestsCollection = collection(db, "requests");
+
+      const ICON_BELL = `
+        <svg class="floating-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      `;
+
+      const ICON_BELL_ACTIVE = `
+        <svg class="floating-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          <circle cx="18" cy="5" r="3" fill="currentColor" stroke="none" />
+        </svg>
+      `;
+
+      const ICON_BELL_OFF = `
+        <svg class="floating-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          <path d="M18.63 13A17.89 17.89 0 0 1 18 8" />
+          <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14" />
+          <path d="M18 8a6 6 0 0 0-9.33-5" />
+          <line x1="2" y1="2" x2="22" y2="22" />
+        </svg>
+      `;
 
       let statusPintu = "TUTUP";
       let catatan = "";
+      let riwayatTerbaru = [];
       let statusAwalDimuat = false;
       let statusTerakhirDinotifikasi = null;
       let sinkronisasiBerjalan = false;
+      let berhentiDariPengajuan = null;
 
       function perbaruiTombolNotifikasi() {
         const button = document.getElementById("notificationButton");
+        button.classList.remove("is-active", "is-blocked");
 
         if (!("Notification" in window)) {
-          button.textContent = "Notifikasi Tidak Didukung";
+          button.innerHTML = ICON_BELL_OFF;
+          button.setAttribute("aria-label", "Notifikasi Tidak Didukung");
+          button.title = "Notifikasi Tidak Didukung";
+          button.classList.add("is-blocked");
           button.disabled = true;
           return;
         }
 
         if (Notification.permission === "granted") {
-          button.textContent = "🔔 Notifikasi Aktif";
+          button.innerHTML = ICON_BELL_ACTIVE;
+          button.setAttribute("aria-label", "Notifikasi Aktif");
+          button.title = "Notifikasi Aktif";
+          button.classList.add("is-active");
           button.disabled = true;
         } else if (Notification.permission === "denied") {
-          button.textContent = "🔕 Notifikasi Diblokir";
+          button.innerHTML = ICON_BELL_OFF;
+          button.setAttribute("aria-label", "Notifikasi Diblokir");
+          button.title = "Notifikasi Diblokir";
+          button.classList.add("is-blocked");
           button.disabled = true;
         } else {
-          button.textContent = "🔔 Aktifkan Notifikasi";
+          button.innerHTML = ICON_BELL;
+          button.setAttribute("aria-label", "Aktifkan Notifikasi");
+          button.title = "Aktifkan Notifikasi";
           button.disabled = false;
         }
       }
@@ -714,12 +1204,72 @@
 
       perbaruiTombolNotifikasi();
 
+      function formatWaktuMs(waktuMs) {
+        if (!waktuMs) return "";
+        return new Date(waktuMs).toLocaleString("id-ID", {
+          dateStyle: "short",
+          timeStyle: "short",
+        });
+      }
+
+      function renderRiwayat(items) {
+        const list = document.getElementById("riwayatList");
+        list.replaceChildren();
+
+        if (!items || items.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "history-empty";
+          empty.textContent = "Belum ada riwayat pembaruan.";
+          list.appendChild(empty);
+          return;
+        }
+
+        items.slice(0, 3).forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "history-item";
+
+          const dot = document.createElement("span");
+          const tipe = (item.tipe || "").toUpperCase();
+          const dotType =
+            tipe === "BUKA" ? "buka" : tipe === "CATATAN" ? "catatan" : "tutup";
+          dot.className = `history-dot ${dotType}`;
+          dot.setAttribute("aria-hidden", "true");
+
+          const content = document.createElement("div");
+          content.className = "history-content";
+
+          const text = document.createElement("p");
+          text.className = "history-text";
+          text.textContent = item.teks || "Pembaruan status";
+
+          const time = document.createElement("p");
+          time.className = "history-time";
+          time.textContent = formatWaktuMs(item.waktu) || "Baru saja";
+
+          content.append(text, time);
+          li.append(dot, content);
+          list.appendChild(li);
+        });
+      }
+
       function tampilkanStatus(snapshot) {
         if (snapshot.exists()) {
           const data = snapshot.data();
 
           statusPintu = data.status || "TUTUP";
           catatan = data.catatan || "";
+
+          if (Array.isArray(data.riwayat)) {
+            riwayatTerbaru = data.riwayat.slice(0, 3);
+          } else {
+            riwayatTerbaru = [
+              {
+                tipe: statusPintu,
+                teks: statusPintu === "BUKA" ? "Pintu dibuka" : "Pintu ditutup",
+                waktu: data.updatedAt ? data.updatedAt.toMillis() : Date.now(),
+              },
+            ];
+          }
 
           if (!statusAwalDimuat) {
             statusAwalDimuat = true;
@@ -729,11 +1279,17 @@
             kirimNotifikasiStatus(statusPintu);
           }
 
-          document.getElementById("status").innerText =
-            statusPintu === "BUKA" ? "BUKA" : "TUTUP";
+          const isBuka = statusPintu === "BUKA";
 
-          document.getElementById("status").className =
-            statusPintu === "BUKA" ? "status buka" : "status";
+          document.getElementById("doorSvg").classList.toggle("buka", isBuka);
+
+          document.getElementById("status").innerText = isBuka
+            ? "BUKA"
+            : "TUTUP";
+
+          document.getElementById("status").className = isBuka
+            ? "status buka"
+            : "status";
 
           document.getElementById("catatanPublik").innerText =
             catatan || "Belum ada catatan.";
@@ -743,6 +1299,8 @@
               "Terakhir diperbarui: " +
               data.updatedAt.toDate().toLocaleString("id-ID");
           }
+
+          renderRiwayat(riwayatTerbaru);
         }
       }
 
@@ -776,6 +1334,211 @@
       window.addEventListener("focus", sinkronisasiStatusTerbaru);
       window.addEventListener("online", sinkronisasiStatusTerbaru);
 
+      // PENGAJUAN JAM BUKA/TUTUP MAHASISWA
+      function buatBadgeStatusRequest(statusReq) {
+        const badge = document.createElement("span");
+        const norm = (statusReq || "MENUNGGU").toUpperCase();
+        if (norm === "DISETUJUI") {
+          badge.className = "request-badge disetujui";
+          badge.textContent = "Disetujui";
+        } else if (norm === "DITOLAK") {
+          badge.className = "request-badge ditolak";
+          badge.textContent = "Ditolak";
+        } else {
+          badge.className = "request-badge menunggu";
+          badge.textContent = "Menunggu";
+        }
+        return badge;
+      }
+
+      function renderDaftarPengajuan(docs) {
+        const container = document.getElementById("requestAdminList");
+        container.replaceChildren();
+
+        if (!docs || docs.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "history-empty";
+          empty.textContent = "Belum ada pengajuan mahasiswa.";
+          container.appendChild(empty);
+          return;
+        }
+
+        docs.forEach((docSnap) => {
+          const req = docSnap.data();
+          const li = document.createElement("li");
+          li.className = "request-item";
+
+          const head = document.createElement("div");
+          head.className = "request-head";
+
+          const title = document.createElement("span");
+          title.className = "request-title";
+          const jenisLabel =
+            req.jenis === "TUTUP" ? "Tutup Pintu" : "Buka Pintu";
+          title.textContent = `${req.nama || "Mahasiswa"} • ${jenisLabel} (${req.jam || "-"})`;
+
+          head.append(title, buatBadgeStatusRequest(req.status));
+          li.appendChild(head);
+
+          if (req.alasan) {
+            const meta = document.createElement("p");
+            meta.className = "request-meta";
+            meta.textContent = req.alasan;
+            li.appendChild(meta);
+          }
+
+          const time = document.createElement("p");
+          time.className = "request-time";
+          time.textContent = req.createdAt
+            ? req.createdAt.toDate().toLocaleString("id-ID", {
+                dateStyle: "short",
+                timeStyle: "short",
+              })
+            : "Baru saja";
+          li.appendChild(time);
+
+          const actions = document.createElement("div");
+          actions.className = "request-actions";
+
+          const btnApprove = document.createElement("button");
+          btnApprove.type = "button";
+          btnApprove.className = "req-action-btn approve";
+          btnApprove.textContent = "Setujui";
+          btnApprove.onclick = () =>
+            perbaruiStatusPengajuan(docSnap.id, "DISETUJUI");
+
+          const btnReject = document.createElement("button");
+          btnReject.type = "button";
+          btnReject.className = "req-action-btn reject";
+          btnReject.textContent = "Tolak";
+          btnReject.onclick = () =>
+            perbaruiStatusPengajuan(docSnap.id, "DITOLAK");
+
+          const btnDelete = document.createElement("button");
+          btnDelete.type = "button";
+          btnDelete.className = "req-action-btn delete";
+          btnDelete.textContent = "Hapus";
+          btnDelete.onclick = () => hapusPengajuan(docSnap.id);
+
+          actions.append(btnApprove, btnReject, btnDelete);
+          li.appendChild(actions);
+
+          container.appendChild(li);
+        });
+      }
+
+      function mulaiPantauPengajuan() {
+        if (berhentiDariPengajuan) return;
+
+        const requestsQuery = query(
+          requestsCollection,
+          orderBy("createdAt", "desc"),
+          limit(15),
+        );
+
+        berhentiDariPengajuan = onSnapshot(
+          requestsQuery,
+          (snapshot) => renderDaftarPengajuan(snapshot.docs),
+          (error) => {
+            const container = document.getElementById("requestAdminList");
+            container.replaceChildren();
+            const item = document.createElement("li");
+            item.className = "history-empty";
+            item.textContent =
+              error.code === "permission-denied"
+                ? "Akun ini tidak memiliki akses petugas untuk melihat pengajuan."
+                : "Pengajuan tidak dapat dimuat. Silakan coba lagi.";
+            container.appendChild(item);
+            console.error("Gagal memuat pengajuan mahasiswa:", error);
+          },
+        );
+      }
+
+      function hentikanPantauPengajuan() {
+        if (!berhentiDariPengajuan) return;
+        berhentiDariPengajuan();
+        berhentiDariPengajuan = null;
+      }
+
+      window.kirimPengajuan = async function (event) {
+        event.preventDefault();
+        const nama = document.getElementById("reqNama").value.trim();
+        const jenis =
+          document.querySelector('input[name="reqJenis"]:checked')?.value ||
+          "BUKA";
+        const jam = document.getElementById("reqJam").value;
+        const alasan = document.getElementById("reqAlasan").value.trim();
+        const pesanEl = document.getElementById("pesanRequest");
+        const submitBtn = document.getElementById("btnKirimRequest");
+
+        if (!nama || !jam || !alasan) {
+          pesanEl.innerText = "Mohon lengkapi nama, jam, dan alasan.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        pesanEl.innerText = "Mengirim pengajuan...";
+
+        try {
+          await addDoc(requestsCollection, {
+            nama,
+            jenis,
+            jam,
+            alasan,
+            status: "MENUNGGU",
+            createdAt: serverTimestamp(),
+          });
+
+          document.getElementById("requestForm").reset();
+          document.getElementById("reqJenisBuka").checked = true;
+          pesanEl.innerText = "Pengajuan berhasil dikirim ke satpam!";
+        } catch (error) {
+          console.error("Gagal mengirim pengajuan:", error);
+          pesanEl.innerText =
+            error?.code === "permission-denied"
+              ? "Gagal mengirim: izin database untuk pengajuan belum dibuka."
+              : "Gagal mengirim pengajuan. Coba lagi nanti.";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      };
+
+      async function perbaruiStatusPengajuan(id, statusBaru) {
+        try {
+          await updateDoc(doc(db, "requests", id), {
+            status: statusBaru,
+            reviewedAt: serverTimestamp(),
+          });
+          document.getElementById("pesanDashboard").innerText =
+            statusBaru === "DISETUJUI"
+              ? "Pengajuan disetujui."
+              : "Pengajuan ditolak.";
+        } catch (error) {
+          console.error("Gagal memperbarui pengajuan:", error);
+          document.getElementById("pesanDashboard").innerText =
+            "Gagal memperbarui status pengajuan.";
+        }
+      }
+
+      async function hapusPengajuan(id) {
+        try {
+          await deleteDoc(doc(db, "requests", id));
+        } catch (error) {
+          console.error("Gagal menghapus pengajuan:", error);
+          document.getElementById("pesanDashboard").innerText =
+            "Gagal menghapus pengajuan.";
+        }
+      }
+
+      // SCROLL OTOMATIS KE PANEL LOGIN SAAT DIBUKA
+      const loginPanel = document.getElementById("login");
+      loginPanel.addEventListener("toggle", () => {
+        if (loginPanel.open) {
+          loginPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+          document.getElementById("username").focus();
+        }
+      });
+
       // LOGIN PETUGAS
       window.loginPetugas = async function () {
         const username = document.getElementById("username").value.trim();
@@ -798,26 +1561,47 @@
 
       // MENGATUR TAMPILAN LOGIN
       onAuthStateChanged(auth, (user) => {
-        document.getElementById("login").classList.toggle("hidden", !!user);
+        const isPetugas = !!user;
+        document.body.classList.toggle("is-petugas", isPetugas);
+        document.getElementById("login").classList.toggle("hidden", isPetugas);
+        document
+          .getElementById("requestCard")
+          .classList.toggle("hidden", isPetugas);
 
-        document.getElementById("dashboard").classList.toggle("hidden", !user);
+        document
+          .getElementById("dashboard")
+          .classList.toggle("hidden", !isPetugas);
+        document
+          .getElementById("logoutCard")
+          .classList.toggle("hidden", !isPetugas);
         document
           .getElementById("notificationButton")
-          .classList.toggle("hidden", !!user);
+          .classList.toggle("hidden", isPetugas);
 
         if (user) {
           document.getElementById("catatanPetugas").value = catatan;
+          mulaiPantauPengajuan();
+        } else {
+          hentikanPantauPengajuan();
         }
       });
 
       // MENGUBAH STATUS PINTU
       window.ubahStatus = async function (status) {
+        const entryBaru = {
+          tipe: status,
+          teks: status === "BUKA" ? "Pintu dibuka" : "Pintu ditutup",
+          waktu: Date.now(),
+        };
+        const riwayatBaru = [entryBaru, ...riwayatTerbaru].slice(0, 3);
+
         try {
           await setDoc(
             gateRef,
             {
               status: status,
               catatan: catatan,
+              riwayat: riwayatBaru,
               updatedAt: serverTimestamp(),
             },
             { merge: true },
@@ -835,6 +1619,15 @@
       // MENYIMPAN CATATAN
       window.simpanCatatan = async function () {
         catatan = document.getElementById("catatanPetugas").value;
+        const teksCatatan = catatan.trim()
+          ? `Catatan: ${catatan.trim()}`
+          : "Catatan dihapus";
+        const entryBaru = {
+          tipe: "CATATAN",
+          teks: teksCatatan,
+          waktu: Date.now(),
+        };
+        const riwayatBaru = [entryBaru, ...riwayatTerbaru].slice(0, 3);
 
         try {
           await setDoc(
@@ -842,6 +1635,7 @@
             {
               status: statusPintu,
               catatan: catatan,
+              riwayat: riwayatBaru,
               updatedAt: serverTimestamp(),
             },
             { merge: true },

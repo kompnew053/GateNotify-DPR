@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isPetugas() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == "petugas";
+    }
+
+    match /staff/{uid} {
+      allow read, write: if false;
+    }
+
+    match /gate/status {
+      allow read: if true;
+      allow create, update: if isPetugas();
+      allow delete: if false;
+    }
+
+    match /requests/{requestId} {
+      allow get, list: if isPetugas();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          "nama",
+          "jenis",
+          "jam",
+          "alasan",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "nama",
+          "jenis",
+          "jam",
+          "alasan",
+          "status",
+          "createdAt"
+        ])
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 0
+        && request.resource.data.nama.size() <= 60
+        && request.resource.data.jenis in ["BUKA", "TUTUP"]
+        && request.resource.data.jam is string
+        && request.resource.data.jam.matches("^([01][0-9]|2[0-3]):[0-5][0-9]$")
+        && request.resource.data.alasan is string
+        && request.resource.data.alasan.size() > 0
+        && request.resource.data.alasan.size() <= 200
+        && request.resource.data.status == "MENUNGGU"
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isPetugas()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status", "reviewedAt"])
+        && request.resource.data.status in ["DISETUJUI", "DITOLAK"]
+        && request.resource.data.reviewedAt == request.time;
+
+      allow delete: if isPetugas();
+    }
+  }
+}
