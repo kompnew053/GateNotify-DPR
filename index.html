@@ -623,6 +623,19 @@
         background: var(--red-deep);
       }
 
+      .buka-btn.selected,
+      .tutup-btn.selected {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+
+      .simpan-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+        box-shadow: none;
+      }
+
       .logout-btn {
         width: 100%;
         margin-top: 15px;
@@ -989,14 +1002,29 @@
       <section class="card hidden" id="dashboard">
         <h2>Dashboard Petugas</h2>
 
-        <p class="info">Silakan pilih status pintu.</p>
+        <p class="info">
+          Pilih status dan isi catatan, lalu simpan perubahan agar langsung
+          diperbarui.
+        </p>
 
         <div class="tombol">
-          <button class="buka-btn" type="button" onclick="ubahStatus('BUKA')">
+          <button
+            class="buka-btn"
+            id="pilihPintuBuka"
+            type="button"
+            aria-pressed="false"
+            onclick="pilihStatusPintu('BUKA')"
+          >
             BUKA
           </button>
 
-          <button class="tutup-btn" type="button" onclick="ubahStatus('TUTUP')">
+          <button
+            class="tutup-btn"
+            id="pilihPintuTutup"
+            type="button"
+            aria-pressed="false"
+            onclick="pilihStatusPintu('TUTUP')"
+          >
             TUTUP
           </button>
         </div>
@@ -1008,8 +1036,14 @@
           placeholder="Masukkan catatan petugas..."
         ></textarea>
 
-        <button class="simpan-btn" type="button" onclick="simpanCatatan()">
-          Simpan Catatan
+        <button
+          class="simpan-btn"
+          id="simpanPerubahanBtn"
+          type="button"
+          onclick="simpanPerubahan()"
+          disabled
+        >
+          Simpan Perubahan
         </button>
 
         <p id="pesanDashboard" class="info"></p>
@@ -1075,7 +1109,7 @@
         deleteDoc,
         onSnapshot,
         getDocFromServer,
-        setDoc,
+        runTransaction,
         query,
         orderBy,
         limit,
@@ -1131,6 +1165,7 @@
       `;
 
       let statusPintu = "TUTUP";
+      let statusDraft = "TUTUP";
       let catatan = "";
       let riwayatTerbaru = [];
       let statusAwalDimuat = false;
@@ -1252,9 +1287,47 @@
         });
       }
 
+      function adaPerubahanDraft() {
+        return (
+          statusDraft !== statusPintu ||
+          document.getElementById("catatanPetugas").value !== catatan
+        );
+      }
+
+      function perbaruiTampilanDraft() {
+        const tombolBuka = document.getElementById("pilihPintuBuka");
+        const tombolTutup = document.getElementById("pilihPintuTutup");
+        const simpanButton = document.getElementById("simpanPerubahanBtn");
+        const bukaDipilih = statusDraft === "BUKA";
+
+        tombolBuka.classList.toggle("selected", bukaDipilih);
+        tombolBuka.setAttribute("aria-pressed", String(bukaDipilih));
+        tombolTutup.classList.toggle("selected", !bukaDipilih);
+        tombolTutup.setAttribute("aria-pressed", String(!bukaDipilih));
+        simpanButton.disabled = !adaPerubahanDraft() || simpanButton.dataset.saving === "true";
+      }
+
+      perbaruiTampilanDraft();
+
+      window.pilihStatusPintu = function (status) {
+        statusDraft = status === "BUKA" ? "BUKA" : "TUTUP";
+        document.getElementById("pesanDashboard").textContent =
+          adaPerubahanDraft() ? "Perubahan belum disimpan." : "";
+        perbaruiTampilanDraft();
+      };
+
+      document
+        .getElementById("catatanPetugas")
+        .addEventListener("input", () => {
+          document.getElementById("pesanDashboard").textContent =
+            adaPerubahanDraft() ? "Perubahan belum disimpan." : "";
+          perbaruiTampilanDraft();
+        });
+
       function tampilkanStatus(snapshot) {
         if (snapshot.exists()) {
           const data = snapshot.data();
+          const draftBelumDisimpan = adaPerubahanDraft();
 
           statusPintu = data.status || "TUTUP";
           catatan = data.catatan || "";
@@ -1270,6 +1343,12 @@
               },
             ];
           }
+
+          if (!draftBelumDisimpan) {
+            statusDraft = statusPintu;
+            document.getElementById("catatanPetugas").value = catatan;
+          }
+          perbaruiTampilanDraft();
 
           if (!statusAwalDimuat) {
             statusAwalDimuat = true;
@@ -1322,7 +1401,15 @@
       }
 
       // MENAMPILKAN DATA KE MAHASISWA
-      onSnapshot(gateRef, tampilkanStatus);
+      onSnapshot(
+        gateRef,
+        tampilkanStatus,
+        (error) => {
+          console.error("Gagal menerima pembaruan status pintu:", error);
+          document.getElementById("waktu").textContent =
+            "Koneksi status terputus. Memeriksa ulang saat halaman aktif.";
+        },
+      );
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
@@ -1579,74 +1666,93 @@
           .classList.toggle("hidden", isPetugas);
 
         if (user) {
-          document.getElementById("catatanPetugas").value = catatan;
+          if (!adaPerubahanDraft()) {
+            statusDraft = statusPintu;
+            document.getElementById("catatanPetugas").value = catatan;
+            perbaruiTampilanDraft();
+          }
           mulaiPantauPengajuan();
         } else {
           hentikanPantauPengajuan();
         }
       });
 
-      // MENGUBAH STATUS PINTU
-      window.ubahStatus = async function (status) {
-        const entryBaru = {
-          tipe: status,
-          teks: status === "BUKA" ? "Pintu dibuka" : "Pintu ditutup",
-          waktu: Date.now(),
-        };
-        const riwayatBaru = [entryBaru, ...riwayatTerbaru].slice(0, 3);
+      // Simpan status dan catatan sekaligus, dengan riwayat perubahan aktual.
+      window.simpanPerubahan = async function () {
+        const statusBaru = statusDraft;
+        const catatanBaru =
+          document.getElementById("catatanPetugas").value;
+        const pesanDashboard = document.getElementById("pesanDashboard");
+        const simpanButton = document.getElementById("simpanPerubahanBtn");
 
-        try {
-          await setDoc(
-            gateRef,
-            {
-              status: status,
-              catatan: catatan,
-              riwayat: riwayatBaru,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true },
-          );
-
-          document.getElementById("pesanDashboard").innerText =
-            "Status berhasil diperbarui!";
-        } catch (error) {
-          document.getElementById("pesanDashboard").innerText =
-            "Gagal memperbarui status.";
-          console.error(error);
+        if (!adaPerubahanDraft()) {
+          pesanDashboard.textContent = "Tidak ada perubahan untuk disimpan.";
+          perbaruiTampilanDraft();
+          return;
         }
-      };
 
-      // MENYIMPAN CATATAN
-      window.simpanCatatan = async function () {
-        catatan = document.getElementById("catatanPetugas").value;
-        const teksCatatan = catatan.trim()
-          ? `Catatan: ${catatan.trim()}`
-          : "Catatan dihapus";
-        const entryBaru = {
-          tipe: "CATATAN",
-          teks: teksCatatan,
-          waktu: Date.now(),
-        };
-        const riwayatBaru = [entryBaru, ...riwayatTerbaru].slice(0, 3);
+        simpanButton.dataset.saving = "true";
+        simpanButton.disabled = true;
+        simpanButton.textContent = "Menyimpan...";
+
+        const waktuPerubahan = Date.now();
 
         try {
-          await setDoc(
-            gateRef,
-            {
-              status: statusPintu,
-              catatan: catatan,
-              riwayat: riwayatBaru,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true },
-          );
+          await runTransaction(db, async (transaction) => {
+            const snapshot = await transaction.get(gateRef);
+            const dataSaatIni = snapshot.exists() ? snapshot.data() : {};
+            const statusSaatIni = dataSaatIni.status || "TUTUP";
+            const catatanSaatIni = dataSaatIni.catatan || "";
+            const riwayatSaatIni = Array.isArray(dataSaatIni.riwayat)
+              ? dataSaatIni.riwayat
+              : [];
+            const statusBerubah = statusBaru !== statusSaatIni;
+            const catatanBerubah = catatanBaru !== catatanSaatIni;
 
-          document.getElementById("pesanDashboard").innerText =
-            "Catatan berhasil disimpan!";
+            if (!statusBerubah && !catatanBerubah) return;
+
+            const perubahan = [];
+            if (statusBerubah) {
+              perubahan.push({
+                tipe: statusBaru,
+                teks: statusBaru === "BUKA" ? "Pintu dibuka" : "Pintu ditutup",
+                waktu: waktuPerubahan,
+              });
+            }
+            if (catatanBerubah) {
+              perubahan.push({
+                tipe: "CATATAN",
+                teks: catatanBaru.trim()
+                  ? `Catatan: ${catatanBaru.trim()}`
+                  : "Catatan dihapus",
+                waktu: waktuPerubahan,
+              });
+            }
+
+            transaction.set(
+              gateRef,
+              {
+                status: statusBaru,
+                catatan: catatanBaru,
+                riwayat: [...perubahan, ...riwayatSaatIni].slice(0, 3),
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true },
+            );
+          });
+
+          statusPintu = statusBaru;
+          catatan = catatanBaru;
+          statusDraft = statusBaru;
+          pesanDashboard.textContent = "Perubahan berhasil disimpan.";
         } catch (error) {
-          document.getElementById("pesanDashboard").innerText =
-            "Gagal menyimpan catatan.";
-          console.error(error);
+          pesanDashboard.textContent =
+            "Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.";
+          console.error("Gagal menyimpan perubahan pintu:", error);
+        } finally {
+          simpanButton.dataset.saving = "false";
+          simpanButton.textContent = "Simpan Perubahan";
+          perbaruiTampilanDraft();
         }
       };
 
